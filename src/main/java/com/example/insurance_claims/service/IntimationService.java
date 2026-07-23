@@ -6,4 +6,6 @@ public interface IntimationService {
 
     Intimation saveIntimation(Intimation intimation);
 
+    Intimation completeIntimation(Long intimationId);
+
 }

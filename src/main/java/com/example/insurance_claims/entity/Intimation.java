@@ -1,5 +1,7 @@
 package com.example.insurance_claims.entity;
 
+import java.time.LocalDateTime;
+
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -36,14 +38,19 @@ public class Intimation {
 
     private String status;
 
+    private Boolean completed;
+
+    private LocalDateTime createdDate;
+
     public Intimation() {
 
     }
 
-    public Intimation(Long id, String intimationNumber, String patientName, Integer age, String gender,
-                      String mobileNumber, String email, String hospitalName,
-                      String policyNumber, String disease,
-                      String admissionDate, String status) {
+    public Intimation(Long id, String intimationNumber, String patientName, Integer age,
+                      String gender, String mobileNumber, String email,
+                      String hospitalName, String policyNumber, String disease,
+                      String admissionDate, String status,
+                      Boolean completed, LocalDateTime createdDate) {
 
         this.id = id;
         this.intimationNumber = intimationNumber;
@@ -57,6 +64,8 @@ public class Intimation {
         this.disease = disease;
         this.admissionDate = admissionDate;
         this.status = status;
+        this.completed = completed;
+        this.createdDate = createdDate;
     }
 
     public Long getId() {
@@ -155,6 +164,22 @@ public class Intimation {
         this.status = status;
     }
 
+    public Boolean getCompleted() {
+        return completed;
+    }
+
+    public void setCompleted(Boolean completed) {
+        this.completed = completed;
+    }
+
+    public LocalDateTime getCreatedDate() {
+        return createdDate;
+    }
+
+    public void setCreatedDate(LocalDateTime createdDate) {
+        this.createdDate = createdDate;
+    }
+
     @Override
     public String toString() {
         return "Intimation [id=" + id +
@@ -168,6 +193,9 @@ public class Intimation {
                 ", policyNumber=" + policyNumber +
                 ", disease=" + disease +
                 ", admissionDate=" + admissionDate +
-                ", status=" + status + "]";
+                ", status=" + status +
+                ", completed=" + completed +
+                ", createdDate=" + createdDate +
+                "]";
     }
 }
