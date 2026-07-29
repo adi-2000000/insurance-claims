@@ -13,11 +13,15 @@ import com.example.insurance_claims.repository.BillsRepository;
 import com.example.insurance_claims.repository.HospitalizationRepository;
 import com.example.insurance_claims.repository.IntimationRepository;
 import com.example.insurance_claims.repository.SurgeryRepository;
+import com.example.insurance_claims.service.ClaimService;
 import com.example.insurance_claims.service.IntimationService;
 
 @Service
 public class IntimationServiceImpl implements IntimationService {
 
+    // ==============================
+    // Intimation Repository
+    // ==============================
     @Autowired
     private IntimationRepository repository;
 
@@ -39,6 +43,15 @@ public class IntimationServiceImpl implements IntimationService {
     @Autowired
     private BillsRepository billsRepository;
 
+    // ==============================
+    // Claim Service
+    // ==============================
+    @Autowired
+    private ClaimService claimService;
+
+    // =====================================================
+    // Save Draft Intimation
+    // =====================================================
     @Override
     public Intimation saveIntimation(Intimation intimation) {
 
@@ -50,24 +63,34 @@ public class IntimationServiceImpl implements IntimationService {
         // Not Completed
         intimation.setCompleted(false);
 
-        // Intimation Number not generated
+        // Intimation Number Not Generated Yet
         intimation.setIntimationNumber(null);
 
         // Created Date
         intimation.setCreatedDate(LocalDateTime.now());
 
+        // Save Draft
         return repository.save(intimation);
     }
 
+    // =====================================================
+    // Complete Intimation
+    // =====================================================
     @Override
     public Intimation completeIntimation(Long intimationId) {
 
+        // Find Intimation
         Intimation intimation = repository.findById(intimationId)
                 .orElseThrow(() -> new RuntimeException("Intimation Not Found"));
 
+        // Already Completed
         if (Boolean.TRUE.equals(intimation.getCompleted())) {
             throw new RuntimeException("Intimation Already Completed");
         }
+
+        // ========================================
+        // Validation
+        // ========================================
 
         if (nomineeRepository.findByIntimationId(intimationId).isEmpty()) {
             throw new RuntimeException("Nominee details are required.");
@@ -93,14 +116,34 @@ public class IntimationServiceImpl implements IntimationService {
             throw new RuntimeException("Bills are required.");
         }
 
+        // ========================================
         // Complete Intimation
+        // ========================================
+
         intimation.setCompleted(true);
+
         intimation.setStatus("COMPLETED");
 
         // Generate Intimation Number
         String intimationNumber = "INT-" + String.format("%06d", intimation.getId());
+
         intimation.setIntimationNumber(intimationNumber);
 
-        return repository.save(intimation);
+        // Save Completed Intimation
+        Intimation savedIntimation = repository.save(intimation);
+
+        // ========================================
+        // Auto Claim Registration
+        // ========================================
+
+        System.out.println("Before Claim Registration");
+
+        claimService.registerClaim(savedIntimation.getIntimationNumber());
+
+        System.out.println("After Claim Registration");
+
+        // Return Completed Intimation
+        return savedIntimation;
     }
+
 }

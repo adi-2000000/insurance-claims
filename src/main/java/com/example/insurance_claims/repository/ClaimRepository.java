@@ -7,6 +7,8 @@ import com.example.insurance_claims.entity.Claim;
 
 @Repository
 public interface ClaimRepository extends JpaRepository<Claim, Long> {
+
+	boolean existsByIntimationNumber(String intimationNumber);
 	
 
 }
