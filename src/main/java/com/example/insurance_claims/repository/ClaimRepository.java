@@ -10,5 +10,16 @@ public interface ClaimRepository extends JpaRepository<Claim, Long> {
 
 	boolean existsByIntimationNumber(String intimationNumber);
 	
+	
+	
+
+ 
+
+    // Total Claims
+    long count();
+
+    // Open Claims
+    long countByStatus(String status);
+	
 
 }
